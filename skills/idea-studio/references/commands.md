@@ -30,11 +30,15 @@ idea capabilities [--json]
 ## Projects
 
 ```bash
-idea project create --title "<title>" [--topic "<topic>"] [--ratio 16:9|4:3] [--pages <N>] [--style "<style>"] [--idempotency-key <key>] [--json]
+idea project create --title "<title>" [--topic "<topic>"] [--scenario <scenario>] [--mode net_review|roadshow] [--ratio 16:9|4:3] [--pages <1-50>] [--style "<style>"] [--idempotency-key <key>] [--json]
 idea project list [--json]
 idea project show <projectId> [--json]
 idea project open <projectId> [--no-browser|--no-open] [--json]
 ```
+
+- `--scenario`: `competition_net_review` | `competition_roadshow` | `vc_bp` | `academic_report` | `business_general` | `product_launch` | `teaching` | `general`
+- `--mode` (alias `--delivery-mode`): `net_review` (high-density self-reading deck) | `roadshow` (visual 5-minute defense deck)
+- `--pages`: `1`–`50` (capped by account tier: free `12`, basic `20`, pro `30`, enterprise `50`; inspect via `idea capabilities --json` and `idea quota --json`)
 
 ## Assets
 
@@ -49,7 +53,7 @@ idea asset list <projectId> [--json]
 
 ```bash
 # 1. Plan outline
-idea ppt plan <projectId> [--pages <N>] [--requirements "<notes>"] [--dry-run] [--wait] [--idempotency-key <key>] [--json]
+idea ppt plan <projectId> [--pages <1-50>] [--scenario <scenario>] [--mode net_review|roadshow] [--requirements "<notes>"] [--dry-run] [--wait] [--idempotency-key <key>] [--json]
 
 # 2. Draw 2-page style check or remaining pages
 idea ppt draw <projectId> [--slides 1,2] [--missing-only] [--dry-run] [--wait] [--idempotency-key <key>] [--json]

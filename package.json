@@ -1,14 +1,14 @@
 {
   "name": "@aiwelink/idea",
-  "version": "0.1.0",
-  "description": "Official Agent Skill & CLI (@aiwelink/idea) for Idea (idea.lyzhi.cn) — AI PPT & BP Studio.",
+  "version": "0.1.1",
+  "description": "Official CLI & Agent Skill for Idea (PPT Studio) — generate, draw, and export editable PPTX from terminal and AI coding agents",
   "license": "Apache-2.0",
   "type": "module",
+  "homepage": "https://idea.lyzhi.cn",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AIwelink/idea-skills.git"
   },
-  "homepage": "https://idea.lyzhi.cn",
   "publishConfig": {
     "access": "public"
   },
@@ -16,7 +16,7 @@
     "idea": "bin/idea.mjs"
   },
   "files": [
-    "bin",
+    "bin/idea.mjs",
     "skills",
     "README.md",
     "LICENSE"
@@ -29,13 +29,9 @@
     "ppt",
     "pptx",
     "slides",
-    "bp",
     "cli",
-    "agent-skills",
-    "claude-code",
-    "codex",
-    "cursor",
-    "trae",
-    "aiwelink"
-  ]
+    "ai-agent",
+    "skill"
+  ],
+  "dependencies": {}
 }

@@ -5,7 +5,7 @@ description: Use the official `@aiwelink/idea` (`idea`) CLI to create, plan, dra
 
 # Idea Studio CLI Workflow
 
-Use the `idea` command-line tool (`npm i -g @aiwelink/idea`, or zero-install via `npx @aiwelink/idea <cmd>`) with `--json` for machine-readable output. Progress logs print to `stderr`; structured results print to `stdout`. To install or update this skill from GitHub, run `npx skills add AIwelink/idea-skills`.
+Use the `idea` command-line tool (`npm i -g @aiwelink/idea`, or zero-install via `npx @aiwelink/idea <cmd>`) with `--json` for machine-readable output. Progress logs print to `stderr`; structured results print to `stdout`. For quick agent self-installation, see `https://idea.lyzhi.cn/install.md` or run `npx skills add AIwelink/idea-skills`.
 
 For full command flags and response schemas, read `references/commands.md` on demand.
 
@@ -25,10 +25,11 @@ Follow this exact sequence unless the user explicitly asks to resume an existing
    - Run `idea whoami --json`. If exit code is `3` (`AUTH_REQUIRED`), tell the user to run `idea login` (one-time browser device authorization, auto-refreshes for 90 days) and stop until logged in.
    - Run `idea quota --json` to inspect current tier, available points, trial pages, and active jobs.
 2. **Create project and upload originals**:
-   - Run `idea project create --title "<title>" --topic "<topic>" --ratio 16:9 --pages <N> --json` (choose `4:3` only if the user requests it).
+   - Run `idea project create --title "<title>" --topic "<topic>" --scenario <scenario> --mode <net_review|roadshow> --ratio 16:9 --pages <N> --json` (choose `4:3` only if the user requests it; `--pages` supports `1`–`50` up to the user's tier cap; omit `--mode` for non-competition scenarios such as `vc_bp` unless explicitly requested).
+   - Recommended `--scenario` values: `competition_net_review` (high-density competition review), `competition_roadshow` (5-min competition defense), `vc_bp` (investor pitch / BP), `academic_report`, `business_general`, `product_launch`, `teaching`, `general`.
    - Run `idea asset upload <projectId> <doc1> <doc2> --json` for documents/tables, and `idea asset upload <projectId> <photo1> <photo2> --role raw_evidence --json` for real photos.
 3. **Generate outline**:
-   - Run `idea ppt plan <projectId> --wait --json` (pass `--pages <N>` / `--requirements "..."` as requested).
+   - Run `idea ppt plan <projectId> --wait --json` (pass `--pages <N>` / `--scenario <scenario>` / `--mode <net_review|roadshow>` / `--requirements "..."` as requested).
    - Summarize the resulting slide titles from `idea project show <projectId> --json` so the user can confirm structure.
 4. **2-page style check (MANDATORY STOP)**:
    - First quote with `idea ppt draw <projectId> --slides 1,2 --dry-run --json` and confirm points with the user (unless the user explicitly approved full-auto execution).
