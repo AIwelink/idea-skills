@@ -1,0 +1,41 @@
+{
+  "name": "@aiwelink/idea",
+  "version": "0.1.0",
+  "description": "Official Agent Skill & CLI (@aiwelink/idea) for Idea (idea.lyzhi.cn) — AI PPT & BP Studio.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AIwelink/idea-skills.git"
+  },
+  "homepage": "https://idea.lyzhi.cn",
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "idea": "bin/idea.mjs"
+  },
+  "files": [
+    "bin",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "idea",
+    "ppt",
+    "pptx",
+    "slides",
+    "bp",
+    "cli",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "trae",
+    "aiwelink"
+  ]
+}
