@@ -5,7 +5,7 @@ description: Use the official `@aiwelink/idea` (`idea`) CLI to create, plan, dra
 
 # Idea Studio CLI Workflow
 
-Use the `idea` command-line tool (`npm i -g @aiwelink/idea`, or zero-install via `npx @aiwelink/idea <cmd>`) with `--json` for machine-readable output. Progress logs print to `stderr`; structured results print to `stdout`. For quick agent self-installation, see `https://idea.lyzhi.cn/install.md` or run `npx skills add AIwelink/idea-skills`.
+Use the `idea` command-line tool (`npm i -g @aiwelink/idea`, or zero-install via `npx @aiwelink/idea <cmd>`) with `--json` for machine-readable output, or connect directly over Stdio MCP (`npx -y @aiwelink/idea mcp`). Progress logs print to `stderr`; structured results print to `stdout`. For quick agent self-installation, see `https://idea.lyzhi.cn/install.md` or run `npx skills add AIwelink/idea-skills`.
 
 For full command flags and response schemas, read `references/commands.md` on demand.
 
@@ -54,6 +54,23 @@ Follow this exact sequence unless the user explicitly asks to resume an existing
   - `5` (`JOB_IN_PROGRESS`): **Stop immediately. Do NOT resubmit.** Inspect the existing `jobId` with `idea ppt status <jobId> --wait --json`.
   - `6` (`RATE_LIMITED`): Wait `retryAfterSec` before retrying once.
   - `1`: Transient server/network issue; may retry safely using the same `--idempotency-key`.
+
+## Local Stdio MCP Configuration
+
+If the host supports MCP (`Cursor`, `Claude Desktop`, `Cherry Studio`, `Trae`, `Codex`, `Orca`), configure:
+
+```json
+{
+  "mcpServers": {
+    "idea": {
+      "command": "npx",
+      "args": ["-y", "@aiwelink/idea", "mcp"]
+    }
+  }
+}
+```
+
+Follow the same iron rules via MCP tools (`idea_auth_status`, `idea_auth_login`, `idea_project_create`, `idea_asset_upload`, `idea_ppt_plan`, `idea_ppt_draw`, `idea_ppt_redraw`, `idea_ppt_export`, `idea_job_status`) and never retry when `retryable: false`.
 
 ## Incremental Edits
 

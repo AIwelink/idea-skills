@@ -1,7 +1,7 @@
 {
   "name": "@aiwelink/idea",
-  "version": "0.1.1",
-  "description": "Official CLI & Agent Skill for Idea (PPT Studio) — generate, draw, and export editable PPTX from terminal and AI coding agents",
+  "version": "0.2.0",
+  "description": "Official CLI, MCP Server & Agent Skill for Idea (PPT Studio) — generate, draw, and export editable PPTX from terminal and AI coding agents",
   "license": "Apache-2.0",
   "type": "module",
   "homepage": "https://idea.lyzhi.cn",
@@ -30,6 +30,7 @@
     "pptx",
     "slides",
     "cli",
+    "mcp",
     "ai-agent",
     "skill"
   ],

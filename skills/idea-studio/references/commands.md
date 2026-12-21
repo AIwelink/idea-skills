@@ -68,6 +68,23 @@ idea ppt export <projectId> [--out ./deck.pptx] [--format pptx|pdf] [--slides 1,
 idea ppt status <jobId> [--wait] [--json]
 ```
 
+## Local Stdio MCP Server (`idea mcp`)
+
+Start the JSON-RPC 2.0 Stdio MCP server (supports both NDJSON and `Content-Length` framing; pure JSON-RPC on `stdout`, logs on `stderr`):
+
+```json
+{
+  "mcpServers": {
+    "idea": {
+      "command": "npx",
+      "args": ["-y", "@aiwelink/idea", "mcp"]
+    }
+  }
+}
+```
+
+Available MCP tools: `idea_auth_status`, `idea_auth_login` (`action: "start" | "poll"`), `idea_capabilities`, `idea_project_list`, `idea_project_create`, `idea_asset_upload`, `idea_ppt_plan`, `idea_ppt_draw`, `idea_ppt_redraw`, `idea_ppt_export`, `idea_job_status`. Errors return `isError: true` with `code` and `retryable` (`false` for `402` / `409` / `INVALID_INPUT` / `AUTH_REQUIRED`).
+
 ## Skill Installation
 
 ```bash

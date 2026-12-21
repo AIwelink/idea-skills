@@ -1,6 +1,6 @@
 # `@aiwelink/idea`
 
-Official zero-dependency CLI and Agent Skill for **Idea (PPT Studio)** (`https://idea.lyzhi.cn`).
+Official zero-dependency CLI, Local Stdio MCP Server, and Agent Skill for **Idea (PPT Studio)** (`https://idea.lyzhi.cn`).
 
 > **One-line Agent Onboarding**: Tell Claude Code, Codex, Cursor, Trae, Orca, or Antigravity:
 > `Read https://idea.lyzhi.cn/install.md and set up Idea CLI for me.`
@@ -47,6 +47,21 @@ idea ppt export <projectId> --max-points <estimatedPoints> --wait --out ./deck.p
 Supported `--scenario` values: `competition_net_review`, `competition_roadshow`, `vc_bp`, `academic_report`, `business_general`, `product_launch`, `teaching`, `general`.
 Supported `--mode` values: `net_review` (high-density self-reading deck) or `roadshow` (visual 5-minute presentation deck).
 Supported `--pages` range: `1`–`50` (bounded by account membership tier).
+
+## Local Stdio MCP Server
+
+Connect Cursor, Claude Desktop, Cherry Studio, Trae, Codex, or Orca via standard Stdio MCP (`idea mcp`):
+
+```json
+{
+  "mcpServers": {
+    "idea": {
+      "command": "npx",
+      "args": ["-y", "@aiwelink/idea", "mcp"]
+    }
+  }
+}
+```
 
 ## Install Official Agent Skill
 
