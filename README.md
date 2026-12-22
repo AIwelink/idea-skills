@@ -22,10 +22,11 @@ Requires Node.js ≥ 18. Works out-of-the-box on Windows (PowerShell / CMD), mac
 idea login
 
 # 2. Check transparent quota & supported scenarios/modes/page caps
+idea whoami --json
 idea quota
 idea capabilities
 
-# 3. Create project (with scenario & delivery mode) and upload original files
+# 3. Create project and upload original files (per-file status, SHA-256 dedup)
 idea project create \
   --title "国创赛路演" \
   --scenario competition_net_review \
@@ -35,13 +36,21 @@ idea project create \
 idea asset upload <projectId> ./申报书.docx ./数据表.xlsx
 idea asset upload <projectId> ./实拍1.jpg --role raw_evidence
 
-# 4. Plan, 2-page style check, draw rest, export editable PPTX
+# 4. Plan outline, inspect page-by-page, bind real photos
 idea ppt plan <projectId> --wait
+idea ppt outline <projectId>
+idea ppt bind-asset <projectId> --asset <assetId> --page 5 --slot right
+
+# 5. 2-page sample check, zero-credit preview, draw remaining pages
 idea ppt draw <projectId> --slides 1,2 --dry-run
 idea ppt draw <projectId> --slides 1,2 --wait
+idea ppt slides <projectId> --slides 1,2
 idea ppt draw <projectId> --missing-only --wait
+
+# 6. Quote, export editable PPTX (full or exact --slides subset; --format pdf is full-deck only), and zero-cost download
 idea ppt export <projectId> --dry-run
 idea ppt export <projectId> --max-points <estimatedPoints> --wait --out ./deck.pptx
+idea ppt export-download <projectId> --job-id <jobId> --selection-ref <selectionRef> --out ./deck.pptx
 ```
 
 Supported `--scenario` values: `competition_net_review`, `competition_roadshow`, `vc_bp`, `academic_report`, `business_general`, `product_launch`, `teaching`, `general`.
@@ -50,7 +59,7 @@ Supported `--pages` range: `1`–`50` (bounded by account membership tier).
 
 ## Local Stdio MCP Server
 
-Connect Cursor, Claude Desktop, Cherry Studio, Trae, Codex, or Orca via standard Stdio MCP (`idea mcp`):
+Connect Cursor, Claude Desktop, Cherry Studio, Trae, Codex, or Orca via standard Stdio MCP (`idea mcp`, 16 typed tools including `idea_ppt_outline_get`, `idea_ppt_outline_update`, `idea_ppt_asset_bind`, `idea_ppt_slides_preview`, and decoupled `idea_ppt_export` + `idea_ppt_export_download`):
 
 ```json
 {
