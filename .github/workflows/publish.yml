@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Optional version override (e.g. 0.4.1). Leave blank to use package.json version."
+        description: "Optional version override (e.g. 0.4.2). Leave blank to use package.json version."
         required: false
         type: string
 
@@ -55,6 +55,8 @@ jobs:
           NPM_FALLBACK_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
+          trap 'rm -f ~/.npmrc' EXIT
+
           npm pkg set name="@aiwelink/idea"
           if [ -n "$INPUT_VERSION" ]; then
             npm pkg set version="${INPUT_VERSION#v}"
@@ -75,7 +77,7 @@ jobs:
               PUBLISHED=1
             elif [ -n "$NPM_FALLBACK_TOKEN" ]; then
               printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_FALLBACK_TOKEN" > ~/.npmrc
-              trap 'rm -f ~/.npmrc' EXIT
+              chmod 600 ~/.npmrc
               if NPM_ID_TOKEN="bypass-oidc" npm publish --provenance --access public; then
                 echo "Published @aiwelink/idea@${VER} via NPM_TOKEN with Sigstore provenance."
                 PUBLISHED=1
@@ -90,16 +92,100 @@ jobs:
             fi
           fi
 
-          # Best-effort deprecate all versions of @aiwelink/idea so users see the migration notice
-          DEPRECATE_MSG="Package moved to @lyzhi/idea. Please run: npm i -g @lyzhi/idea"
-          if [ "$PUBLISHED" = "1" ]; then
-            if npm deprecate "@aiwelink/idea@*" "$DEPRECATE_MSG" --registry=https://registry.npmjs.org/; then
-              echo "Marked @aiwelink/idea@* as deprecated."
-            elif [ -n "$NPM_FALLBACK_TOKEN" ]; then
+          # Mark all versions (including newly published VER) as deprecated with migration guidance.
+          # Wait for npm async package processing so the newly published version is visible in the packument.
+          DEPRECATE_MSG="已迁移至 @lyzhi/idea。请运行：npm uninstall -g @aiwelink/idea && npm install -g @lyzhi/idea（MCP 请改用 npx -y @lyzhi/idea mcp）"
+
+          USE_TOKEN_FOR_DEPRECATE=0
+          run_deprecate() {
+            local spec="$1"
+            local out rc
+            if [ "$USE_TOKEN_FOR_DEPRECATE" != "1" ]; then
+              echo "Attempting npm deprecate for ${spec} via OIDC..."
+              set +e
+              out=$(npm deprecate "$spec" "$DEPRECATE_MSG" --registry=https://registry.npmjs.org/ 2>&1)
+              rc=$?
+              set -e
+              printf '%s\n' "$out"
+              if [ "$rc" -eq 0 ]; then
+                echo "npm deprecate succeeded via OIDC for ${spec}."
+                LAST_DEPRECATE_OUT="$out"
+                return 0
+              fi
+              echo "OIDC npm deprecate exited with code ${rc} for ${spec}."
+            fi
+
+            if [ -n "$NPM_FALLBACK_TOKEN" ]; then
+              USE_TOKEN_FOR_DEPRECATE=1
+              echo "Running npm deprecate for ${spec} using NPM_TOKEN fallback..."
               printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_FALLBACK_TOKEN" > ~/.npmrc
-              trap 'rm -f ~/.npmrc' EXIT
-              ACTIONS_ID_TOKEN_REQUEST_URL="" ACTIONS_ID_TOKEN_REQUEST_TOKEN="" npm deprecate "@aiwelink/idea@*" "$DEPRECATE_MSG" --registry=https://registry.npmjs.org/ || echo "::warning::npm deprecate failed; run manually with npm login."
+              chmod 600 ~/.npmrc
+              set +e
+              out=$(ACTIONS_ID_TOKEN_REQUEST_URL="" ACTIONS_ID_TOKEN_REQUEST_TOKEN="" npm deprecate "$spec" "$DEPRECATE_MSG" --registry=https://registry.npmjs.org/ 2>&1)
+              rc=$?
+              set -e
+              printf '%s\n' "$out"
+              if [ "$rc" -eq 0 ]; then
+                echo "npm deprecate succeeded via NPM_TOKEN fallback for ${spec}."
+                LAST_DEPRECATE_OUT="$out"
+                return 0
+              fi
+              echo "::warning::npm deprecate via NPM_TOKEN fallback exited with code ${rc} for ${spec}."
+              LAST_DEPRECATE_OUT="$out"
+              return "$rc"
             else
-              echo "::warning::npm deprecate via OIDC was not permitted; run 'npm deprecate @aiwelink/idea ...' once manually."
+              echo "::warning::NPM_TOKEN secret is empty and OIDC npm deprecate failed (exit ${rc}); run 'npm deprecate @aiwelink/idea ...' once manually."
+              LAST_DEPRECATE_OUT="$out"
+              return "$rc"
+            fi
+          }
+
+          if [ "$PUBLISHED" = "1" ]; then
+            echo "Waiting for @aiwelink/idea@${VER} to become visible on npm registry before deprecating..."
+            VISIBLE=0
+            for attempt in $(seq 1 24); do
+              if npm view "@aiwelink/idea@${VER}" version --registry=https://registry.npmjs.org/ >/dev/null 2>&1; then
+                echo "@aiwelink/idea@${VER} is visible on npm registry (attempt ${attempt})."
+                VISIBLE=1
+                break
+              fi
+              echo "Waiting for @aiwelink/idea@${VER} propagation (attempt ${attempt}/24)..."
+              sleep 5
+            done
+            if [ "$VISIBLE" != "1" ]; then
+              echo "::warning::@aiwelink/idea@${VER} did not appear in npm view within 120s; attempting deprecate anyway."
+            fi
+
+            DEPRECATED_CURRENT=0
+            for retry in $(seq 1 6); do
+              LAST_DEPRECATE_OUT=""
+              if run_deprecate "@aiwelink/idea@*"; then
+                if printf '%s\n' "$LAST_DEPRECATE_OUT" | grep -Fq "deprecating @aiwelink/idea@${VER} "; then
+                  echo "Confirmed @aiwelink/idea@${VER} was deprecated in wildcard run (retry ${retry})."
+                  DEPRECATED_CURRENT=1
+                  break
+                fi
+                CURRENT_DEP=$(npm view "@aiwelink/idea@${VER}" deprecated --registry=https://registry.npmjs.org/ 2>/dev/null || true)
+                if [ "$CURRENT_DEP" = "$DEPRECATE_MSG" ]; then
+                  echo "Confirmed @aiwelink/idea@${VER} deprecated metadata via npm view: ${CURRENT_DEP}"
+                  DEPRECATED_CURRENT=1
+                  break
+                fi
+                echo "Wildcard deprecate did not yet include @aiwelink/idea@${VER} (retry ${retry}/6); trying explicit version and retrying after 10s..."
+                run_deprecate "@aiwelink/idea@${VER}" || true
+                if printf '%s\n' "$LAST_DEPRECATE_OUT" | grep -Fq "deprecating @aiwelink/idea@${VER} "; then
+                  echo "Confirmed explicit deprecate for @aiwelink/idea@${VER}."
+                  DEPRECATED_CURRENT=1
+                  break
+                fi
+              else
+                echo "::warning::npm deprecate failed on retry ${retry}/6; see output above."
+                break
+              fi
+              sleep 10
+            done
+
+            if [ "$DEPRECATED_CURRENT" != "1" ]; then
+              echo "::warning::Could not confirm deprecated field on @aiwelink/idea@${VER}; check registry metadata or run npm deprecate manually."
             fi
           fi

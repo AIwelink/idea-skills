@@ -1,6 +1,6 @@
 {
   "name": "@aiwelink/idea",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "[Moved to @lyzhi/idea] Compatibility forwarding wrapper for @lyzhi/idea — Official CLI, MCP Server & Agent Skills for 荔知科研 (idea.lyzhi.cn)",
   "license": "Apache-2.0",
   "type": "module",

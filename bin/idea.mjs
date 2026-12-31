@@ -8,7 +8,12 @@ const isMachineOutput =
   args.includes('mcp') || args.includes('--json') || process.env.IDEA_SILENCE_DEPRECATION === '1';
 if (!isMachineOutput) {
   process.stderr.write(
-    '[notice] @aiwelink/idea has moved to @lyzhi/idea. Please migrate: npm i -g @lyzhi/idea\n'
+    [
+      '[notice] @aiwelink/idea 已迁移至 @lyzhi/idea（当前仅作兼容转发 / moved to @lyzhi/idea）。',
+      '         卸载旧包并安装新包：npm uninstall -g @aiwelink/idea && npm install -g @lyzhi/idea',
+      '         MCP / npx 请改用：npx -y @lyzhi/idea mcp',
+      '',
+    ].join('\n')
   );
 }
 
