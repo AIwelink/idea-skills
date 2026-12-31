@@ -1,10 +1,10 @@
 {
   "name": "@aiwelink/idea",
-  "version": "0.4.0",
-  "description": "Official CLI, MCP Server & Agent Skill for Idea (PPT Studio) — generate, draw, and export editable PPTX from terminal and AI coding agents",
+  "version": "0.4.1",
+  "description": "[Moved to @lyzhi/idea] Compatibility forwarding wrapper for @lyzhi/idea — Official CLI, MCP Server & Agent Skills for 荔知科研 (idea.lyzhi.cn)",
   "license": "Apache-2.0",
   "type": "module",
-  "homepage": "https://idea.lyzhi.cn",
+  "homepage": "https://github.com/lyzhi-hq/idea-skills#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AIwelink/idea-skills.git"
@@ -17,8 +17,6 @@
   },
   "files": [
     "bin/idea.mjs",
-    "bin/idea-mcp.mjs",
-    "skills",
     "README.md",
     "LICENSE"
   ],
@@ -27,6 +25,7 @@
   },
   "keywords": [
     "idea",
+    "lyzhi",
     "ppt",
     "pptx",
     "slides",
@@ -35,5 +34,7 @@
     "ai-agent",
     "skill"
   ],
-  "dependencies": {}
+  "dependencies": {
+    "@lyzhi/idea": "^0.5.0"
+  }
 }
